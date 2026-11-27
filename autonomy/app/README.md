@@ -110,7 +110,7 @@
 ```sh
 cd autonomy
 node --test tests/calc.test.js   # 12 тестів розрахункової моделі
-node tests/e2e.js                # 38 перевірок у Chromium (Playwright): піддиректорія, офлайн, збереження, адаптивність
+node tests/e2e.js                # 42 перевірок у Chromium (Playwright): піддиректорія, офлайн, оновлення, збереження, адаптивність
 sh tools/build-zip.sh            # збирає autonomy.zip
 python3 tools/make-icons.py      # перегенерувати іконки (Pillow)
 ```

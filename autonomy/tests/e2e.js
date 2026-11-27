@@ -11,6 +11,7 @@ const SUBDIR = '/autonomy/';
 const SHOTS = process.argv[2] || path.join(__dirname, 'shots');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'application/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.md': 'text/markdown' };
 
+let swOverride = null; // імітація викладки нової версії на хостинг
 function serve() {
   return new Promise((resolve) => {
     const srv = http.createServer((req, res) => {
@@ -19,6 +20,10 @@ function serve() {
       let f = path.join(ROOT, u.slice(SUBDIR.length));
       if (f.endsWith(path.sep) || u === SUBDIR) f = path.join(f, 'index.html');
       if (!f.startsWith(ROOT) || !fs.existsSync(f)) { res.writeHead(404); return res.end('not found'); }
+      if (swOverride && f.endsWith('sw.js')) {
+        res.writeHead(200, { 'Content-Type': TYPES['.js'], 'Cache-Control': 'no-cache' });
+        return res.end(fs.readFileSync(f, 'utf8').replace(/VERSION = '[^']+'/, `VERSION = '${swOverride}'`));
+      }
       res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' });
       fs.createReadStream(f).pipe(res);
     });
@@ -188,6 +193,20 @@ async function noHScroll(page) {
     await page.click(`.tab[data-view="${v}"]`);
     check(await noHScroll(page), `нет горизонтальной прокрутки: ${v} (390px)`);
   }
+  // Обновление: сервер отдаёт sw.js с новой версией
+  swOverride = '9.9.9';
+  await page.click('.tab[data-view="settings"]');
+  await page.click('#updateBtn');
+  await page.waitForFunction(() => document.querySelector('#toast').textContent.includes('Доступна новая версия'), null, { timeout: 15000 });
+  check(true, 'новая версия обнаружена, показано «Обновить»');
+  await Promise.all([page.waitForEvent('load', { timeout: 15000 }), page.click('#toast button')]);
+  await page.waitForSelector('#heroTime .v', { state: 'attached' });
+  check(await page.locator('#view-settings.is-active').count() === 1, 'после обновления открыт тот же раздел');
+  const keys2 = await page.evaluate(() => caches.keys());
+  check(keys2.length === 1 && keys2[0] === 'avtonomnost-9.9.9', 'после обновления остался только новый кеш: ' + keys2);
+  const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('avtonomnost.state.v1')).scenarios.some((s) => s.name === 'Кино'));
+  check(kept, 'пользовательские данные сохранились после обновления');
+  swOverride = null;
   await ctx.close();
 
   // ---------- Узкий экран 320px (iPhone SE 1) и светлая тема ----------

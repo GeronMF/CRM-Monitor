@@ -1388,10 +1388,11 @@
 
   let swReg = null;
   let waitingWorker = null;
+  let updateRequested = false; // перезагрузка только по кнопке «Обновить», а не при первой установке SW
 
   function promptUpdate(worker) {
     waitingWorker = worker;
-    toast('Доступна новая версия', 'Обновить', () => worker.postMessage({ type: 'SKIP_WAITING' }), 0);
+    toast('Доступна новая версия', 'Обновить', () => { updateRequested = true; worker.postMessage({ type: 'SKIP_WAITING' }); }, 0);
   }
 
   function checkForUpdate(manual) {
@@ -1406,7 +1407,7 @@
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     let refreshing = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (refreshing) return;
+      if (refreshing || !updateRequested) return;
       refreshing = true;
       saveNow();
       location.reload();
