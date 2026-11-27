@@ -1,0 +1,65 @@
+name: Deploy Autonomy PWA
+
+# Окремий деплой PWA «Автономность». Створює/оновлює лише каталог $DEPLOY_PATH/autonomy,
+# інші сайти й конфігурацію сервера не змінює.
+# Лише ручний запуск: автоматичний деплой при push буде ввімкнено після погодження власника.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-autonomy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Test calculation model
+        working-directory: autonomy
+        run: node --test tests/calc.test.js
+
+      - name: Setup SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "$SSH_PORT" "$SSH_HOST" >> ~/.ssh/known_hosts
+
+      - name: Upload files to $DEPLOY_PATH/autonomy
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          test -n "$DEPLOY_PATH" || { echo "DEPLOY_PATH is empty"; exit 1; }
+          TARGET="$DEPLOY_PATH/autonomy"
+          tar -C autonomy/app -czf - . | ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" -o StrictHostKeyChecking=no "$SSH_USER@$SSH_HOST" \
+            "mkdir -p '$TARGET' && tar -xzf - -C '$TARGET' && find '$TARGET' -type d -exec chmod 755 {} + && find '$TARGET' -type f -exec chmod 644 {} + && ls -la '$TARGET' '$TARGET/icons'"
+
+      - name: Inspect server layout (read-only)
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" -o StrictHostKeyChecking=no "$SSH_USER@$SSH_HOST" \
+            "ls -la '$DEPLOY_PATH' | head -40" || true
+
+      - name: Verify over HTTPS
+        run: |
+          for base in https://ai.ecom-upload.space/autonomy/; do
+            for f in "" sw.js manifest.webmanifest app.js styles.css icons/apple-touch-icon.png; do
+              printf '%s%s -> ' "$base" "$f"
+              curl -s -o /dev/null -w '%{http_code} %{content_type}\n' "$base$f" || echo fail
+            done
+          done
+          curl -s https://ai.ecom-upload.space/autonomy/ | grep -o '<title>[^<]*</title>' || true
