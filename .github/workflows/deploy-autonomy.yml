@@ -2,8 +2,14 @@ name: Deploy Autonomy PWA
 
 # Окремий деплой PWA «Автономность». Створює/оновлює лише каталог $DEPLOY_PATH/autonomy,
 # інші сайти й конфігурацію сервера не змінює.
-# Лише ручний запуск: автоматичний деплой при push буде ввімкнено після погодження власника.
 on:
+  push:
+    branches:
+      - claude/autonomy-pwa-app-6l210s
+      - main
+    paths:
+      - 'autonomy/app/**'
+      - '.github/workflows/deploy-autonomy.yml'
   workflow_dispatch:
 
 concurrency:
