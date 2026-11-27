@@ -1,0 +1,10 @@
+{
+  "name": "avtonomnost",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test tests/calc.test.js",
+    "e2e": "node tests/e2e.js",
+    "zip": "sh tools/build-zip.sh"
+  }
+}

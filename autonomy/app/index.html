@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Автономность</title>
+  <meta name="description" content="Расчёт времени автономной работы квартиры от аккумулятора и инвертора">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="color-scheme" content="light dark">
+  <meta name="format-detection" content="telephone=no">
+
+  <!-- iOS / PWA -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Автономность">
+  <meta name="application-name" content="Автономность">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <defs>
+      <!-- Иконки приборов -->
+      <symbol id="i-fridge" viewBox="0 0 24 24"><rect x="5.5" y="2.5" width="13" height="19" rx="2.5"/><path d="M5.5 9.5h13M9 5.5v2M9 12.5v3.5"/></symbol>
+      <symbol id="i-tv" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M7.5 20.5l1.8-4M16.5 20.5l-1.8-4"/></symbol>
+      <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9.5 18.5h5M10.5 21.5h3M12 2.8a6.2 6.2 0 0 0-3.7 11.2c.8.6 1.2 1.5 1.2 2.4v.1h5v-.1c0-.9.4-1.8 1.2-2.4A6.2 6.2 0 0 0 12 2.8z"/></symbol>
+      <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.6 12.4a9.6 9.6 0 0 1 12.8 0M8.7 15.8a5 5 0 0 1 6.6 0"/><circle cx="12" cy="19.2" r="1.2" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3.5 4.5h17M5.5 4.5v3.8a6.5 6.5 0 0 0 13 0V4.5"/><circle cx="12" cy="9.5" r="2.5"/><path d="M12 15v6M9 21.5h6"/></symbol>
+      <symbol id="i-desktop" viewBox="0 0 24 24"><rect x="2.5" y="3" width="19" height="13.5" rx="2"/><path d="M2.5 13h19M10 16.5l-.8 4h5.6l-.8-4M8 20.5h8"/></symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.8"/><path d="M10.8 18.5h2.4"/><path d="M12.6 7.5l-2 3.2h2.8l-2 3.3" stroke-width="1.4"/></symbol>
+      <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="10.5" rx="1.5"/><path d="M2 19h20l-2-4H4z"/></symbol>
+      <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="1.8" y="4" width="20.4" height="12" rx="1.6"/><path d="M12 16v4M8 20.2h8"/></symbol>
+      <symbol id="i-dishwasher" viewBox="0 0 24 24"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M4 7h16M7 4.8h1M10 4.8h1"/><path d="M7.5 11.5h9M7.5 15h9M7.5 18.5h9"/></symbol>
+      <symbol id="i-washer" viewBox="0 0 24 24"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M4 7h16M7 4.8h1"/><circle cx="12" cy="14" r="4.5"/></symbol>
+      <symbol id="i-kettle" viewBox="0 0 24 24"><path d="M6 20.5h11.5L16.3 9H7.2z"/><path d="M8.3 9l.7-3.5h5.5l.7 3.5M17 11.5c2.3 0 3.4 1 3.4 2.8s-1.2 3-3.2 3.2M5 13l-2-3"/></symbol>
+      <symbol id="i-microwave" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2"/><rect x="5.2" y="7.8" width="10" height="8.4" rx="1"/><path d="M18.5 8.5v.01M18.5 11v.01M18.5 15h.01"/></symbol>
+      <symbol id="i-boiler" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="16" rx="4"/><path d="M9.5 18.5v3M14.5 18.5v3"/><path d="M12 7c1.6 2 2.1 3.1 2.1 4.1a2.1 2.1 0 0 1-4.2 0c0-1 .5-2.1 2.1-4.1z"/></symbol>
+      <symbol id="i-heater" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M7 8.5v5M10.5 8.5v5M14 8.5v5M17.5 8.5v5M6 17v3M18 17v3"/></symbol>
+      <symbol id="i-fan" viewBox="0 0 24 24"><circle cx="12" cy="10" r="7.5"/><circle cx="12" cy="10" r="1.3"/><path d="M12 8.7c0-2.5 1.3-3.9 2.7-3.5M13.2 10.5c2.2 1.2 2.5 3 1.5 4M10.9 10.6c-2.2 1.2-3.9.5-4-.9M12 17.5v4M8.5 21.5h7"/></symbol>
+      <symbol id="i-pump" viewBox="0 0 24 24"><circle cx="12" cy="13" r="5"/><path d="M2 13h5M17 13h5M12 8V3.5M9.5 3.5h5"/><path d="M12 11c1 1.2 1.3 1.8 1.3 2.4a1.3 1.3 0 0 1-2.6 0c0-.6.3-1.2 1.3-2.4z"/></symbol>
+      <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2.8c3.8 4 6 7 6 10.4a6 6 0 0 1-12 0c0-2.3 1.2-4.1 2.7-5.6.2 1.8 1 3 2.2 3.5C10.4 8.3 10.8 5.6 12 2.8z"/></symbol>
+      <symbol id="i-speaker" viewBox="0 0 24 24"><rect x="5.5" y="2.5" width="13" height="19" rx="2.5"/><circle cx="12" cy="14.5" r="3.5"/><circle cx="12" cy="7" r="1.3"/></symbol>
+      <symbol id="i-game" viewBox="0 0 24 24"><path d="M7 7h10a4.5 4.5 0 0 1 4.4 5.4l-.8 4a2.6 2.6 0 0 1-4.5 1.2L14.5 16h-5l-1.6 1.6a2.6 2.6 0 0 1-4.5-1.2l-.8-4A4.5 4.5 0 0 1 7 7z"/><path d="M8 10v3.5M6.3 11.8h3.5M15.5 11h.01M17.5 13h.01"/></symbol>
+      <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 2.5v5M15 2.5v5M6 7.5h12v3a6 6 0 0 1-12 0zM12 16.5v5"/></symbol>
+
+      <!-- Интерфейсные иконки -->
+      <symbol id="u-bolt" viewBox="0 0 24 24"><path d="M13.2 2.5L4.5 13.6h6.4l-1.1 7.9 8.7-11.2h-6.4z"/></symbol>
+      <symbol id="u-list" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></symbol>
+      <symbol id="u-layers" viewBox="0 0 24 24"><path d="M12 3l9 4.8-9 4.8-9-4.8z"/><path d="M3 12.2l9 4.8 9-4.8M3 16.4l9 4.8 9-4.8"/></symbol>
+      <symbol id="u-sliders" viewBox="0 0 24 24"><path d="M4 6.5h9M17 6.5h3M4 12h3M11 12h9M4 17.5h11M19 17.5h1"/><circle cx="15" cy="6.5" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17.5" r="2"/></symbol>
+      <symbol id="u-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="u-trash" viewBox="0 0 24 24"><path d="M4 6.5h16M9.5 6.5V4.5h5v2M6.5 6.5l1 13.5h9l1-13.5M10 10.5v6M14 10.5v6"/></symbol>
+      <symbol id="u-share" viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M7.5 10H6a1.5 1.5 0 0 0-1.5 1.5v8A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 18 10h-1.5"/></symbol>
+      <symbol id="u-addbox" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></symbol>
+      <symbol id="u-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+      <symbol id="u-chevron" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
+      <symbol id="u-warn" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.4v.1"/></symbol>
+      <symbol id="u-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></symbol>
+      <symbol id="u-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></symbol>
+      <symbol id="u-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
+      <symbol id="u-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+      <symbol id="u-download" viewBox="0 0 24 24"><path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5M4.5 16v2.5A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5V16"/></symbol>
+      <symbol id="u-upload" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M4.5 16v2.5A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5V16"/></symbol>
+      <symbol id="u-reset" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9"/><path d="M4.5 4.5V9H9"/></symbol>
+      <symbol id="u-refresh" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9"/><path d="M19.5 4.5V9H15"/></symbol>
+      <symbol id="u-save" viewBox="0 0 24 24"><path d="M5 3.5h11l3.5 3.5v12A1.5 1.5 0 0 1 18 20.5H6A1.5 1.5 0 0 1 4.5 19V5A1.5 1.5 0 0 1 6 3.5z"/><path d="M8 3.5v5h7v-5M8 20.5v-6h8v6"/></symbol>
+      <symbol id="u-battery" viewBox="0 0 24 24"><rect x="2.5" y="7" width="17" height="10" rx="2.5"/><path d="M21.5 10.5v3"/></symbol>
+      <symbol id="u-gauge" viewBox="0 0 24 24"><path d="M3.5 17a8.5 8.5 0 1 1 17 0"/><path d="M12 17l4-5.5"/></symbol>
+      <symbol id="u-peak" viewBox="0 0 24 24"><path d="M3 19h18M4 16l4.5-6 3.5 3.5L16.5 5 20 12"/></symbol>
+      <symbol id="u-hour" viewBox="0 0 24 24"><path d="M7 3.5h10M7 20.5h10M8 3.5v3l4 5.5 4-5.5v-3M8 20.5v-3l4-5.5 4 5.5v3"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <h1 class="topbar-title" id="topTitle">Автономность</h1>
+        <div class="topbar-sub" id="topSub"></div>
+      </div>
+    </header>
+
+    <main class="main" id="main">
+      <!-- ГЛАВНЫЙ ЭКРАН -->
+      <section class="view is-active" id="view-home" data-title="Автономность" aria-label="Обзор">
+        <div id="installBanner"></div>
+
+        <div class="hero card" id="hero">
+          <div class="hero-label">Осталось работы</div>
+          <div class="hero-time" id="heroTime" aria-live="polite">—</div>
+          <div class="hero-until" id="heroUntil"></div>
+          <div class="hero-chips" id="heroChips"></div>
+        </div>
+
+        <div class="card battery-card">
+          <div class="battery-row">
+            <div class="battery" id="battery" aria-hidden="true">
+              <div class="battery-body">
+                <div class="battery-reserve" id="batReserve"></div>
+                <div class="battery-fill" id="batFill"></div>
+                <div class="battery-text"><span id="batPct">100</span>%</div>
+              </div>
+              <div class="battery-cap"></div>
+            </div>
+          </div>
+          <div class="soc-control">
+            <input type="range" min="0" max="100" step="1" id="socRange" class="range" aria-label="Текущий заряд аккумулятора, %">
+            <div class="soc-legend"><span>Заряд</span><span id="socLegend"></span></div>
+          </div>
+        </div>
+
+        <div id="alerts" class="alerts"></div>
+
+        <div class="stats" id="stats"></div>
+
+        <div class="card chart-card">
+          <div class="card-head"><span>Прогноз разряда</span><span class="muted" id="chartHint"></span></div>
+          <div id="chart" class="chart"></div>
+        </div>
+
+        <div class="section-title">Сценарий</div>
+        <div class="chips" id="homeScenarios"></div>
+
+        <div class="section-title">Приборы <span class="muted" id="homeDevCount"></span></div>
+        <div class="list card" id="homeDevices"></div>
+
+        <p class="disclaimer">Все значения — прогноз на основе указанных мощностей, а не результат измерения реального потребления. Фактическое время зависит от реальной нагрузки, температуры и состояния аккумулятора.</p>
+      </section>
+
+      <!-- ПРИБОРЫ -->
+      <section class="view" id="view-devices" data-title="Приборы" aria-label="Приборы">
+        <div class="list card" id="deviceList"></div>
+        <button class="btn btn-primary btn-block" id="addDeviceBtn"><svg class="ic"><use href="#u-plus"/></svg>Добавить прибор</button>
+        <p class="hint">Нажмите на прибор, чтобы изменить название, мощность, тип потребления и длительность работы.</p>
+      </section>
+
+      <!-- СЦЕНАРИИ -->
+      <section class="view" id="view-scenarios" data-title="Сценарии" aria-label="Сценарии">
+        <div class="list card" id="scenarioList"></div>
+        <button class="btn btn-primary btn-block" id="addScenarioBtn"><svg class="ic"><use href="#u-plus"/></svg>Новый сценарий</button>
+        <p class="hint">Время в списке — прогноз автономности для каждого сценария при текущем заряде.</p>
+      </section>
+
+      <!-- СИСТЕМА -->
+      <section class="view" id="view-settings" data-title="Система" aria-label="Настройки системы">
+        <div class="section-title">Аккумулятор и инвертор</div>
+        <div class="card form" id="systemForm"></div>
+
+        <div class="section-title">Оформление</div>
+        <div class="card form">
+          <div class="segmented" id="themeSeg" role="radiogroup" aria-label="Тема">
+            <button data-theme-val="auto" role="radio">Авто</button>
+            <button data-theme-val="light" role="radio">Светлая</button>
+            <button data-theme-val="dark" role="radio">Тёмная</button>
+          </div>
+        </div>
+
+        <div class="section-title">Данные</div>
+        <div class="list card">
+          <button class="row row-btn" id="exportBtn"><span class="row-icon tint-blue"><svg class="ic"><use href="#u-download"/></svg></span><span class="row-main"><span class="row-title">Экспорт настроек</span><span class="row-sub">Файл JSON</span></span><svg class="ic chev"><use href="#u-chevron"/></svg></button>
+          <label class="row row-btn" id="importLabel"><span class="row-icon tint-green"><svg class="ic"><use href="#u-upload"/></svg></span><span class="row-main"><span class="row-title">Импорт настроек</span><span class="row-sub">Из файла JSON</span></span><svg class="ic chev"><use href="#u-chevron"/></svg><input type="file" id="importInput" accept="application/json,.json" hidden></label>
+          <button class="row row-btn" id="resetBtn"><span class="row-icon tint-red"><svg class="ic"><use href="#u-reset"/></svg></span><span class="row-main"><span class="row-title danger-text">Сбросить до заводских</span><span class="row-sub">Параметры, приборы и сценарии</span></span></button>
+        </div>
+
+        <div class="section-title">Приложение</div>
+        <div class="list card">
+          <button class="row row-btn" id="installHelpBtn"><span class="row-icon tint-gray"><svg class="ic"><use href="#u-addbox"/></svg></span><span class="row-main"><span class="row-title">Установка на iPhone</span><span class="row-sub">Добавить на экран «Домой»</span></span><svg class="ic chev"><use href="#u-chevron"/></svg></button>
+          <button class="row row-btn" id="modelHelpBtn"><span class="row-icon tint-gray"><svg class="ic"><use href="#u-info"/></svg></span><span class="row-main"><span class="row-title">Как считается прогноз</span><span class="row-sub">Формулы и допущения</span></span><svg class="ic chev"><use href="#u-chevron"/></svg></button>
+          <button class="row row-btn" id="updateBtn"><span class="row-icon tint-gray"><svg class="ic"><use href="#u-refresh"/></svg></span><span class="row-main"><span class="row-title">Проверить обновления</span><span class="row-sub" id="versionLabel"></span></span></button>
+        </div>
+        <p class="disclaimer">Расчёты прогнозные. Работает без интернета, данные хранятся только на этом устройстве.</p>
+      </section>
+    </main>
+
+    <nav class="tabbar" id="tabbar" aria-label="Разделы">
+      <button class="tab is-active" data-view="home"><svg class="ic"><use href="#u-bolt"/></svg><span>Обзор</span></button>
+      <button class="tab" data-view="devices"><svg class="ic"><use href="#u-list"/></svg><span>Приборы</span></button>
+      <button class="tab" data-view="scenarios"><svg class="ic"><use href="#u-layers"/></svg><span>Сценарии</span></button>
+      <button class="tab" data-view="settings"><svg class="ic"><use href="#u-sliders"/></svg><span>Система</span></button>
+    </nav>
+
+    <div class="backdrop" id="backdrop"></div>
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-hidden="true">
+      <div class="sheet-grip"></div>
+      <div class="sheet-content" id="sheetContent"></div>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <noscript><p style="padding:24px">Для работы приложения необходимо включить JavaScript.</p></noscript>
+  <script src="app.js"></script>
+</body>
+</html>
