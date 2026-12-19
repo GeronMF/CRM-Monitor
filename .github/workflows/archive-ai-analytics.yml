@@ -1,0 +1,66 @@
+name: Archive AI Analytics module
+
+# Одноразово: переносить (не видаляє) модуль AI Analytics із кореня сайту
+# в архів поза веб-каталогом: $HOME/ai-analytics-archive-20261219.
+# crm-monitor, autonomy, api, іконки, .htaccess, .well-known не чіпає.
+# Відновлення: mv $HOME/ai-analytics-archive-20261219/* $HOME/ai-analytics-archive-20261219/.[!.]* $DEPLOY_PATH/
+on:
+  push:
+    branches:
+      - claude/autonomy-pwa-app-6l210s
+    paths:
+      - '.github/workflows/archive-ai-analytics.yml'
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Setup SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "$SSH_PORT" "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Move module to archive (outside web root)
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" -o StrictHostKeyChecking=no "$SSH_USER@$SSH_HOST" bash -s -- "$DEPLOY_PATH" <<'REMOTE'
+          set -eu
+          SITE="$1"
+          ARCH="$HOME/ai-analytics-archive-20261219"
+          [ -n "$SITE" ] && [ -d "$SITE" ] || { echo "site dir missing"; exit 1; }
+          SITE_REAL=$(cd "$SITE" && pwd -P)
+          mkdir -p "$ARCH"
+          ARCH_REAL=$(cd "$ARCH" && pwd -P)
+          case "$ARCH_REAL/" in "$SITE_REAL/"*) echo "archive would be inside web root, abort"; exit 1;; esac
+          cd "$SITE_REAL"
+          moved=0
+          for f in index.php check_html.php check_sdk_version.php check_table_structure.php check_token_access.php check_v22.php \
+                   create_campaigns_from_crm.php exchange_code.php get_refresh_token.php force_update_sdk.php install_composer.php \
+                   generate_password_hash.php generate_favicon.html generate_favicon_png.php google_ads_config.ini client_secret_*.json \
+                   composer.json composer.lock composer.phar config cron database src views vendor logs storage \
+                   README.md INSTALL.md DEPLOYMENT.md FAVICON_README.md; do
+            [ -e "$f" ] || continue
+            mv "$f" "$ARCH/"
+            echo "moved: $f"; moved=$((moved+1))
+          done
+          chmod 700 "$ARCH"
+          echo "total moved: $moved"
+          echo "--- remaining in site root (names):"
+          ls -A1 "$SITE_REAL"
+          REMOTE
+
+      - name: Verify over HTTPS
+        run: |
+          for p in "" google_ads_config.ini check_token_access.php get_refresh_token.php README.md composer.json crm-monitor/ autonomy/; do
+            printf '/%-26s ' "$p"; curl -s -o /dev/null -w '%{http_code}\n' "https://ai.ecom-upload.space/$p"
+          done
