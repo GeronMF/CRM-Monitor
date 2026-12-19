@@ -48,6 +48,7 @@ jobs:
                    create_campaigns_from_crm.php exchange_code.php get_refresh_token.php force_update_sdk.php install_composer.php \
                    generate_password_hash.php generate_favicon.html generate_favicon_png.php google_ads_config.ini client_secret_*.json \
                    composer.json composer.lock composer.phar config cron database src views vendor logs storage \
+                   test_*.php update_sdk.php update_to_v22.php verify_developer_token.php \
                    README.md INSTALL.md DEPLOYMENT.md FAVICON_README.md; do
             [ -e "$f" ] || continue
             mv "$f" "$ARCH/"
@@ -61,6 +62,6 @@ jobs:
 
       - name: Verify over HTTPS
         run: |
-          for p in "" google_ads_config.ini check_token_access.php get_refresh_token.php README.md composer.json crm-monitor/ autonomy/; do
+          for p in "" test_connections.php verify_developer_token.php google_ads_config.ini check_token_access.php get_refresh_token.php README.md composer.json crm-monitor/ autonomy/; do
             printf '/%-26s ' "$p"; curl -s -o /dev/null -w '%{http_code}\n' "https://ai.ecom-upload.space/$p"
           done
